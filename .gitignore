@@ -1,0 +1,52 @@
+$gi = @'
+# Environment and secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+kaggle.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Trained model weights and vector indexes
+*.pth
+*.pt
+*.faiss
+*.index
+ml/artifacts/
+faiss_data/
+
+# Local uploads and knowledge-base documents
+backend/storage/
+uploads/
+knowledge_base/pdfs/
+
+# React / Vite frontend
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+'@
+[System.IO.File]::WriteAllText("C:\Projects\agri-assistant\.gitignore", $gi, (New-Object System.Text.UTF8Encoding $false))

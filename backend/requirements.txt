@@ -1,0 +1,29 @@
+# =====================================================================
+# backend/requirements.txt  (Batch 1: Backend Foundation)
+# Python 3.11, Windows
+# Install with:  pip install -r requirements.txt
+# =====================================================================
+
+# --- Web framework and server ---
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+python-multipart==0.0.20
+
+# --- Data validation and settings ---
+pydantic==2.11.7
+pydantic-settings==2.10.1
+python-dotenv==1.1.1
+
+# --- Database ---
+sqlalchemy==2.0.41
+
+# --- Image handling (upload validation) ---
+pillow==11.3.0
+
+# --- Testing ---
+pytest==8.4.1
+httpx==0.28.1
+
+# Added in later batches:
+#   torch, torchvision (CPU build), opencv-python-headless, faiss-cpu,
+#   sentence-transformers, pymupdf, groq

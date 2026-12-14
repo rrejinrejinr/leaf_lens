@@ -1,28 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Leaf, RotateCcw } from 'lucide-react'
-import { validateImage } from '../api/client'
+import { predictDisease } from '../api/client'
 import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
 import ImageDropzone from '../components/ImageDropzone'
+import PredictionResult from '../components/PredictionResult'
 import { formatBytes } from '../utils/format'
-
-function DetailRow({ label, value }) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="truncate font-medium text-slate-900">{value}</dd>
-    </div>
-  )
-}
 
 function ResultSkeleton() {
   return (
-    <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Checking image">
-      <div className="h-16 rounded-xl bg-slate-100" />
-      <div className="h-36 rounded-xl bg-slate-100" />
+    <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Analyzing image">
+      <div className="h-20 rounded-xl bg-slate-100" />
+      <div className="h-6 rounded-lg bg-slate-100" />
+      <div className="h-6 rounded-lg bg-slate-100" />
+      <div className="h-6 rounded-lg bg-slate-100" />
     </div>
   )
 }
@@ -70,7 +64,7 @@ export default function Diagnose() {
     setStatus('loading')
     setError('')
     try {
-      const data = await validateImage(file)
+      const data = await predictDisease(file)
       setResult(data)
       setStatus('success')
     } catch (err) {
@@ -83,12 +77,12 @@ export default function Diagnose() {
     <>
       <PageHeader
         title="Diagnose a leaf"
-        description="Upload a clear photo of a single leaf. The server checks the image before it is analyzed."
+        description="Upload a clear photo of a single leaf. The model predicts the most likely crop and disease."
       />
 
       <div className="mb-6">
         <Alert variant="warning" title="Experimental tool">
-          Results are not a substitute for advice from an agricultural expert.
+          Predictions are not a substitute for advice from an agricultural expert.
         </Alert>
       </div>
 
@@ -112,7 +106,7 @@ export default function Diagnose() {
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Button onClick={handleAnalyze} loading={status === 'loading'} className="sm:flex-1">
-                  {status === 'loading' ? 'Checking…' : 'Analyze image'}
+                  {status === 'loading' ? 'Analyzing…' : 'Analyze image'}
                 </Button>
                 <Button variant="secondary" onClick={handleReset} disabled={status === 'loading'}>
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -132,7 +126,7 @@ export default function Diagnose() {
           </div>
         </Card>
 
-        <Card title="2. Result" description="What the server reports about your image.">
+        <Card title="2. Result" description="The model's prediction for your image.">
           {status === 'idle' && (
             <EmptyState
               icon={Leaf}
@@ -149,23 +143,7 @@ export default function Diagnose() {
             </Alert>
           )}
 
-          {status === 'success' && result && (
-            <div className="space-y-5">
-              <Alert variant="success" title="Image accepted">
-                The server confirmed this is a valid, readable image.
-              </Alert>
-              <dl className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
-                <DetailRow label="File name" value={result.filename} />
-                <DetailRow label="Format" value={result.format} />
-                <DetailRow label="Dimensions" value={`${result.width} × ${result.height} px`} />
-                <DetailRow label="File size" value={`${result.size_kb} KB`} />
-              </dl>
-              <Alert variant="info" title="Disease prediction is not connected yet">
-                It is added after the model is trained and the prediction endpoint exists. Until then
-                this page only checks the image.
-              </Alert>
-            </div>
-          )}
+          {status === 'success' && result && <PredictionResult result={result} />}
         </Card>
       </div>
     </>

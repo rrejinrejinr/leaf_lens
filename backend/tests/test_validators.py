@@ -8,7 +8,7 @@ from app.config import settings
 from app.main import app
 
 client = TestClient(app)
-URL = f"{settings.API_V1_PREFIX}/validate-image"
+URL = f"{settings.API_V1_PREFIX}/predict"
 
 
 def make_image_bytes(fmt="PNG", size=(224, 224)):
@@ -23,18 +23,18 @@ def upload(filename, data, content_type="image/png"):
     return client.post(URL, files={"file": (filename, data, content_type)})
 
 
-def test_valid_png_is_accepted():
+def test_valid_image_returns_a_prediction():
     response = upload("leaf.png", make_image_bytes("PNG"))
     assert response.status_code == 200
     body = response.json()
-    assert body["format"] == "PNG"
-    assert body["width"] == 224 and body["height"] == 224
+    assert body["status"] in ("confident", "uncertain")
+    assert len(body["top_predictions"]) >= 1
+    assert 0.0 <= body["top_predictions"][0]["confidence"] <= 1.0
 
 
 def test_valid_jpeg_is_accepted():
     response = upload("leaf.jpg", make_image_bytes("JPEG"), "image/jpeg")
     assert response.status_code == 200
-    assert response.json()["format"] == "JPEG"
 
 
 def test_empty_file_is_rejected():

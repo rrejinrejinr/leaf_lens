@@ -6,22 +6,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import predict
 from app.config import settings
 from app.database import init_db
+from app.services.classifier import ModelNotLoadedError, load_model
 from app.utils.errors import register_error_handlers
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()  # create the database tables on startup if they do not exist
+    try:
+        load_model()  # load once at startup so /predict requests are fast
+    except ModelNotLoadedError as exc:
+        # The app still starts; /predict will report this error per-request
+        # instead of crashing the whole server.
+        print(f"Warning: model did not load at startup: {exc}")
     yield
 
 
-# Note: we deliberately do NOT pass debug=settings.DEBUG here. FastAPI's debug mode
-# replaces our safe 500 error handler with a page that shows the full traceback.
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
+    allow_origins=[settings.CORS_ORIGINS] if isinstance(settings.CORS_ORIGINS, str) else settings.cors_origins_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )

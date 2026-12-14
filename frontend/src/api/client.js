@@ -39,8 +39,8 @@ async function request(path, options = {}) {
 
 export const getHealth = () => request('/health')
 
-export function validateImage(file) {
+export function predictDisease(file) {
   const form = new FormData()
-  form.append('file', file)
-  return request(`${API_PREFIX}/validate-image`, { method: 'POST', body: form })
+  form.append('file', file) // the field name must match the backend parameter: "file"
+  return request(`${API_PREFIX}/predict`, { method: 'POST', body: form })
 }

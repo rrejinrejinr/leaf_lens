@@ -28,3 +28,6 @@ httpx==0.28.1
 #   torch, torchvision (CPU build), opencv-python-headless, faiss-cpu,
 #   sentence-transformers, pymupdf, groq
 pymupdf
+
+sentence-transformers
+faiss-cpu

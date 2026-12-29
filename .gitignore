@@ -27,7 +27,8 @@ htmlcov/
 *.pt
 *.faiss
 *.index
-ml/artifacts/
+!ml/artifacts/*.pth
+!ml/artifacts/class_names.json
 faiss_data/
 
 # Local uploads and knowledge-base documents

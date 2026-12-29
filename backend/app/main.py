@@ -5,14 +5,31 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import predict, knowledge, chat
 from app.config import settings
-from app.database import init_db
+from app.database import init_db, SessionLocal
+from app.models import Document
 from app.services.classifier import ModelNotLoadedError, load_model
 from app.utils.errors import register_error_handlers
+from scripts.seed_knowledge_base import main as seed_knowledge_base
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()  # create the database tables on startup if they do not exist
+
+    # On ephemeral filesystems (e.g. Render free tier), the DB and FAISS
+    # index reset on every restart. Re-seed automatically if empty so the
+    # knowledge assistant always has data to work with.
+    db = SessionLocal()
+    try:
+        doc_count = db.query(Document).count()
+    finally:
+        db.close()
+
+    if doc_count == 0:
+        print("Knowledge base is empty — seeding fact sheets...")
+        seed_knowledge_base()
+        print("Seeding complete.")
+
     try:
         load_model()  # load once at startup so /predict requests are fast
     except ModelNotLoadedError as exc:

@@ -31,3 +31,5 @@ pymupdf
 
 sentence-transformers
 faiss-cpu
+
+groq==1.7.0

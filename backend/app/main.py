@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import predict
+from app.api import predict, knowledge, chat
 from app.config import settings
 from app.database import init_db
 from app.services.classifier import ModelNotLoadedError, load_model
@@ -34,6 +34,8 @@ app.add_middleware(
 register_error_handlers(app)
 app.include_router(predict.router, prefix=settings.API_V1_PREFIX)
 
+app.include_router(knowledge.router, prefix=settings.API_V1_PREFIX)
+app.include_router(chat.router, prefix=settings.API_V1_PREFIX)
 
 @app.get("/health")
 def health():

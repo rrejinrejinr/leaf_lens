@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { BookOpenText, Leaf, Menu, MessageSquareText, ScanSearch, X } from 'lucide-react'
 import { APP_NAME } from '../../config'
-import ApiStatus from '../ApiStatus'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Diagnose', icon: ScanSearch, end: true },
@@ -47,9 +46,6 @@ function SidebarContent({ onNavigate }) {
           </NavLink>
         ))}
       </nav>
-      <div className="border-t border-slate-200 p-4">
-        <ApiStatus />
-      </div>
     </div>
   )
 }

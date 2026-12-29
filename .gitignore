@@ -1,5 +1,4 @@
-$gi = @'
-# Environment and secrets (never commit real keys)
+﻿# Environment and secrets (never commit real keys)
 .env
 .env.*
 !.env.example
@@ -48,5 +47,3 @@ npm-debug.log*
 Thumbs.db
 desktop.ini
 .DS_Store
-'@
-[System.IO.File]::WriteAllText("C:\Projects\agri-assistant\.gitignore", $gi, (New-Object System.Text.UTF8Encoding $false))

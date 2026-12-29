@@ -44,3 +44,29 @@ export function predictDisease(file) {
   form.append('file', file) // the field name must match the backend parameter: "file"
   return request(`${API_PREFIX}/predict`, { method: 'POST', body: form })
 }
+
+export function askAssistant(question, { crop = null, topK = 5 } = {}) {
+  return request(`${API_PREFIX}/chat/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, crop, top_k: topK }),
+  })
+}
+
+export function listDocuments() {
+  return request(`${API_PREFIX}/knowledge/documents`)
+}
+
+export function uploadDocument({ file, title, publisher, sourceUrl, crop }) {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('title', title)
+  if (publisher) form.append('publisher', publisher)
+  if (sourceUrl) form.append('source_url', sourceUrl)
+  if (crop) form.append('crop', crop)
+  return request(`${API_PREFIX}/knowledge/documents`, { method: 'POST', body: form })
+}
+
+export function deleteDocument(id) {
+  return request(`${API_PREFIX}/knowledge/documents/${id}`, { method: 'DELETE' })
+}

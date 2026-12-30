@@ -1,24 +1,27 @@
-"""Turn text into embedding vectors using a small, fast Sentence Transformers model.
+"""Turn text into embedding vectors using a small, fast ONNX-based embedding model.
 
-The model downloads automatically on first use (~80MB) and is cached by
-Hugging Face afterward, so later runs are fast and work offline.
+Uses fastembed instead of sentence-transformers to avoid pulling in the full
+transformers/torch stack a second time (the disease classifier already needs
+torch/torchvision) -- this keeps memory usage low enough for constrained
+environments like Render's free tier. The model downloads automatically on
+first use (~80MB) and is cached afterward, so later runs are fast.
 """
 import threading
 
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
-MODEL_NAME = "all-MiniLM-L6-v2"  # 384-dimensional, small, fast on CPU
+MODEL_NAME = "BAAI/bge-small-en-v1.5"  # 384-dimensional, small, fast on CPU
 EMBEDDING_DIM = 384
 
 _lock = threading.Lock()
-_model: SentenceTransformer | None = None
+_model: TextEmbedding | None = None
 
 
-def _get_model() -> SentenceTransformer:
+def _get_model() -> TextEmbedding:
     global _model
     with _lock:
         if _model is None:
-            _model = SentenceTransformer(MODEL_NAME)
+            _model = TextEmbedding(model_name=MODEL_NAME)
         return _model
 
 
@@ -27,8 +30,8 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     if not texts:
         return []
     model = _get_model()
-    vectors = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
-    return vectors.tolist()
+    vectors = list(model.embed(texts))
+    return [v.tolist() for v in vectors]
 
 
 def embed_query(text: str) -> list[float]:

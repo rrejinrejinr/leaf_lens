@@ -27,7 +27,7 @@ torchvision==0.29.2+cpu
 
 # --- RAG: knowledge base ingestion + retrieval ---
 pymupdf==2.2
-sentence-transformers==6.3.0
+fastembed==0.10.0
 faiss-cpu==1.16.1
 
 # --- RAG: LLM ---
